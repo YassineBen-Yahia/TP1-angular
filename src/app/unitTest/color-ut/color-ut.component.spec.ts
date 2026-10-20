@@ -2,16 +2,12 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { ColorUtComponent } from "./color-ut.component";
 
-fdescribe("ColorUtComponent", () => {
+describe("ColorUtComponent", () => {
   let component: ColorUtComponent;
   let fixture: ComponentFixture<ColorUtComponent>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-<<<<<<< HEAD
     imports: [ColorUtComponent],
-=======
-    declarations: [ColorUtComponent],
->>>>>>> e228cbfe34b75d5bf12729e54a5eaf31816a6c35
 }).compileComponents();
 
     fixture = TestBed.createComponent(ColorUtComponent);
