@@ -5,6 +5,10 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     templateUrl: './counter.component.html',
     styleUrls: ['./counter.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
+<<<<<<< HEAD
+=======
+    standalone: false
+>>>>>>> e228cbfe34b75d5bf12729e54a5eaf31816a6c35
 })
 export class CounterComponent {
   @Input()
