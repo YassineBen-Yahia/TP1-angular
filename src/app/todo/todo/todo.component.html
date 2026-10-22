@@ -1,18 +1,124 @@
-<div class="row">
-  <div class="col">
-    <ol class="list-group">
-      @for (todo of todos; track todo) {
-        <li class="list-group-item">
-          {{todo.name}} : {{todo.content}}
-          <i (click)="deleteTodo(todo)" class="fa fa-trash" aria-hidden="true"></i>
-        </li>
+<div class="todo-app">
+  <form
+    class="todo-form"
+    (submit)="$event.preventDefault(); addTodo(nameInput.value, contentInput.value);
+      nameInput.value = '';
+      contentInput.value = ''"
+  >
+    <input
+      #nameInput
+      type="text"
+      placeholder="name"
+      aria-label="Todo name"
+      required
+    />
+
+    <input
+      #contentInput
+      type="text"
+      placeholder="content"
+      aria-label="Todo content"
+      required
+    />
+
+    <button type="submit" class="add-button">add</button>
+  </form>
+
+  <div class="todo-columns">
+    <!-- Waiting list -->
+    <section class="todo-column waiting">
+      <h3>Waiting</h3>
+
+      @for (todo of todoService.waitingTodos(); track todo.id) {
+        <article class="todo-card">
+          <strong>{{ todo.name }}</strong>
+          <p>{{ todo.content }}</p>
+
+          <select
+            [value]="todo.status"
+            [attr.aria-label]="'Status for ' + todo.name"
+            (change)="onStatusChange(todo.id, $event)"
+          >
+            <option value="waiting">Waiting</option>
+            <option value="in progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+
+          <button
+            type="button"
+            class="delete-button"
+            (click)="deleteTodo(todo.id)"
+          >
+            Delete
+          </button>
+        </article>
+      } @empty {
+        <p class="empty-message">No waiting todos</p>
       }
-    </ol>
-  </div>
-  <div class="col">
-    name: <input [(ngModel)]="todo.name" type="text" class="form-control">
-    content: <input [(ngModel)]="todo.content" type="text" class="form-control">
-    <button (click)="addTodo()" [disabled]="!todo.name.trim() || !todo.content.trim()"
-    class="btn btn-primary m-2">add</button>
+    </section>
+
+    <!-- In Progress list -->
+    <section class="todo-column in-progress">
+      <h3>In Progress Todos</h3>
+
+      @for (todo of todoService.inProgressTodos(); track todo.id) {
+        <article class="todo-card">
+          <strong>{{ todo.name }}</strong>
+          <p>{{ todo.content }}</p>
+
+          <select
+            [value]="todo.status"
+            [attr.aria-label]="'Status for ' + todo.name"
+            (change)="onStatusChange(todo.id, $event)"
+          >
+            <option value="waiting">Waiting</option>
+            <option value="in progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+
+          <button
+            type="button"
+            class="delete-button"
+            (click)="deleteTodo(todo.id)"
+          >
+            Delete
+          </button>
+        </article>
+      } @empty {
+        <p class="empty-message">No in-progress todos</p>
+      }
+    </section>
+
+    <!-- Done list -->
+    <section class="todo-column done">
+      <h3>Done Todos</h3>
+
+      @for (todo of todoService.doneTodos(); track todo.id) {
+        <article class="todo-card">
+          <strong>{{ todo.name }}</strong>
+          <p>{{ todo.content }}</p>
+
+          <select
+            [value]="todo.status"
+            [attr.aria-label]="'Status for ' + todo.name"
+            (change)="onStatusChange(todo.id, $event)"
+          >
+            <option value="waiting">Waiting</option>
+            <option value="in progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+
+          <button
+            type="button"
+            class="delete-button"
+            (click)="deleteTodo(todo.id)"
+          >
+            Delete
+          </button>
+        </article>
+      } @empty {
+        <p class="empty-message">No completed todos</p>
+      }
+    </section>
   </div>
 </div>

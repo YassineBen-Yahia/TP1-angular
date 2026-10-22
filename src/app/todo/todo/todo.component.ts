@@ -1,28 +1,39 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Todo } from '../model/todo';
+import { Component, inject } from '@angular/core';
 import { TodoService } from '../service/todo.service';
-import { FormsModule } from '@angular/forms';
+import { TodoStatus } from '../model/todo';
 
 @Component({
-    selector: 'app-todo',
-    templateUrl: './todo.component.html',
-    styleUrls: ['./todo.component.css'],
-    providers: [TodoService],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule]
+  selector: 'app-todo',
+  standalone: true,
+  templateUrl: './todo.component.html',
+  styleUrl: './todo.component.css',
 })
 export class TodoComponent {
-  todos: Todo[] = [];
-  todo = new Todo();
-  constructor(private todoService: TodoService) {
-    this.todos = this.todoService.getTodos();
-  }
-  addTodo() {
-    this.todoService.addTodo(this.todo);
-    this.todo = new Todo();
+  // Inject the service
+  readonly todoService = inject(TodoService);
+
+  // Called when the form is submitted
+  addTodo(name: string, content: string): void {
+    const trimmedName = name.trim();
+    const trimmedContent = content.trim();
+
+    if (!trimmedName || !trimmedContent) {
+      return;
+    }
+
+    this.todoService.addTodo(trimmedName, trimmedContent);
   }
 
-  deleteTodo(todo: Todo) {
-    this.todoService.deleteTodo(todo);
+  // Called when the user changes a todo's status
+  onStatusChange(id: number, event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const status = select.value as TodoStatus;
+
+    this.todoService.updateStatus(id, status);
+  }
+
+  // Called when the user deletes a todo
+  deleteTodo(id: number): void {
+    this.todoService.deleteTodo(id);
   }
 }
