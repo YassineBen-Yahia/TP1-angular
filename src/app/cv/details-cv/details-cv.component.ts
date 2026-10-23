@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { APP_ROUTES } from '../../../config/routes.config';
 import { AuthService } from '../../auth/services/auth.service';
-import { Observable, switchMap } from 'rxjs';
+import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-details-cv',
@@ -23,7 +23,11 @@ export class DetailsCvComponent implements OnInit {
     public authService: AuthService
   ) {
     this.cv$ = this.activatedRoute.paramMap.pipe(
-      switchMap((params) => this.cvService.getCvById(+params.get('id')!))
+      switchMap((params) => this.cvService.getCvById(+params.get('id')!)),
+      catchError(() => {
+        this.router.navigate([APP_ROUTES.cv]);
+        return EMPTY;
+      })
     );
   }
 
