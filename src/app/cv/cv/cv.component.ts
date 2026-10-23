@@ -3,7 +3,7 @@ import { Cv } from "../model/cv";
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
-import { Observable } from "rxjs";
+import { Observable, catchError, of } from "rxjs";
 @Component({
   selector: "app-cv",
   templateUrl: "./cv.component.html",
@@ -22,7 +22,14 @@ export class CvComponent {
     private toastr: ToastrService,
     private cvService: CvService
   ) {
-    this.cvs$ = this.cvService.getCvs();
+    this.cvs$ = this.cvService.getCvs().pipe(
+      catchError(() => {
+        this.toastr.error(`
+          Attention!! Les données sont fictives, problème avec le serveur.
+          Veuillez contacter l'admin.`);
+        return of(this.cvService.getFakeCvs());
+      })
+    );
     this.selectedCv$ = this.cvService.selectCv$;
     this.cvService.getCvs().subscribe({
       next: (cvs) => {
