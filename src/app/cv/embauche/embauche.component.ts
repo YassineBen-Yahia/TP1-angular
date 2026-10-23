@@ -10,11 +10,6 @@ import { ItemComponent } from '../item/item.component';
     imports: [ItemComponent]
 })
 export class EmbaucheComponent {
-  readonly embauchees;
-
-  constructor() {
-    const embaucheService = inject(EmbaucheService);
-
-    this.embauchees = embaucheService.embauchees;
-  }
+  private readonly embaucheService = inject(EmbaucheService);
+  readonly embauchees = this.embaucheService.embauchees;
 }

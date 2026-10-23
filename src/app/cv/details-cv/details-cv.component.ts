@@ -18,12 +18,8 @@ export class DetailsCvComponent implements OnInit {
 
   private readonly auth = inject(AuthService);
 
-  readonly cv;
+  readonly cv = this.cvService.cvDetails;
   readonly isAuthenticated = this.auth.isAuthenticated;
-
-  constructor() {
-    this.cv = this.cvService.cvDetails;
-  }
 
   ngOnInit() {
     const id = this.activatedRoute.snapshot.params['id'];
