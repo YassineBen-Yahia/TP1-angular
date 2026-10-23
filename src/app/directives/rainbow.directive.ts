@@ -1,7 +1,7 @@
 import { Directive, HostBinding, HostListener } from '@angular/core';
 
 @Directive({
-  selector: '[appRainbow]',
+  selector: 'input[appRainbow]',
 })
 export class RainbowDirective {
   @HostBinding('style.color') color = '#000000';
