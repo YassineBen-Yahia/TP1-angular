@@ -1,5 +1,4 @@
-import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { Cv } from "../model/cv";
+import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
@@ -11,33 +10,21 @@ import { UpperCasePipe, DatePipe } from "@angular/common";
     selector: "app-cv",
     templateUrl: "./cv.component.html",
     styleUrls: ["./cv.component.css"],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ListComponent, CvCardComponent, EmbaucheComponent, UpperCasePipe, DatePipe]
 })
 export class CvComponent {
-  cvs: Cv[] = [];
-  selectedCv: Cv | null = null;
-  /*   selectedCv: Cv | null = null; */
-  date = new Date();
+  private readonly logger = inject(LoggerService);
+  private readonly toastr = inject(ToastrService);
+  private readonly cvService = inject(CvService);
 
-  constructor(
-    private logger: LoggerService,
-    private toastr: ToastrService,
-    private cvService: CvService
-  ) {
-    this.cvService.getCvs().subscribe({
-      next: (cvs) => {
-        this.cvs = cvs;
-      },
-      error: () => {
-        this.cvs = this.cvService.getFakeCvs();
-        this.toastr.error(`
-          Attention!! Les données sont fictives, problème avec le serveur.
-          Veuillez contacter l'admin.`);
-      },
-    });
+  readonly cvs = this.cvService.cvs;
+  readonly selectedCv = this.cvService.selectedCv;
+  readonly date = new Date();
+
+  constructor() {
+    this.cvService.loadCvs();
     this.logger.logger("je suis le cvComponent");
     this.toastr.info("Bienvenu dans notre CvTech");
-    this.cvService.selectCv$.subscribe((cv) => (this.selectedCv = cv));
   }
 }
