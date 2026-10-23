@@ -11,4 +11,10 @@ export class RainbowDirective {
     const nombre = Math.floor(Math.random() * 0xffffff);
     return '#' + nombre.toString(16).padStart(6, '0');
   }
+
+  @HostListener('keyup') onKeyUp() {
+    const couleur = this.genererCouleurAleatoire();
+    this.color = couleur;
+    this.borderColor = couleur;
+  }
 }
