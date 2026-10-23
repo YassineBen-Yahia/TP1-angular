@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { EmbaucheService } from '../services/embauche.service';
 import { ItemComponent } from '../item/item.component';
 
@@ -12,7 +12,9 @@ import { ItemComponent } from '../item/item.component';
 export class EmbaucheComponent {
   readonly embauchees;
 
-  constructor(embaucheService: EmbaucheService) {
+  constructor() {
+    const embaucheService = inject(EmbaucheService);
+
     this.embauchees = embaucheService.embauchees;
   }
 }

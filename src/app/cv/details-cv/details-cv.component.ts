@@ -13,15 +13,15 @@ import { DefaultImagePipe } from '../pipes/default-image.pipe';
     imports: [DefaultImagePipe]
 })
 export class DetailsCvComponent implements OnInit {
+  private cvService = inject(CvService);
+  private activatedRoute = inject(ActivatedRoute);
+
   private readonly auth = inject(AuthService);
 
   readonly cv;
   readonly isAuthenticated = this.auth.isAuthenticated;
 
-  constructor(
-    private cvService: CvService,
-    private activatedRoute: ActivatedRoute
-  ) {
+  constructor() {
     this.cv = this.cvService.cvDetails;
   }
 

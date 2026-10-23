@@ -1,4 +1,4 @@
-import { Injectable, signal } from "@angular/core";
+import { Injectable, signal, inject } from "@angular/core";
 import { Cv } from "../model/cv";
 import { Observable } from "rxjs";
 import { HttpClient, HttpParams } from "@angular/common/http";
@@ -11,6 +11,10 @@ import { APP_ROUTES } from "../../../config/routes.config";
   providedIn: "root",
 })
 export class CvService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly toastr = inject(ToastrService);
+
   private readonly fakeCvs: Cv[] = [
     new Cv(1, "aymen", "sellaouti", "teacher", "as.jpg", "1234", 40),
     new Cv(2, "skander", "sellaouti", "enfant", "       ", "1234", 4),
@@ -23,12 +27,6 @@ export class CvService {
   readonly cvs = this._cvs.asReadonly();
   readonly selectedCv = this._selectedCv.asReadonly();
   readonly cvDetails = this._cvDetails.asReadonly();
-
-  constructor(
-    private readonly http: HttpClient,
-    private readonly router: Router,
-    private readonly toastr: ToastrService
-  ) {}
 
   /**
    *
