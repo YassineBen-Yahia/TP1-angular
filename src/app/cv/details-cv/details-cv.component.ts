@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Cv } from '../model/cv';
 import { CvService } from '../services/cv.service';
 import { ActivatedRoute } from '@angular/router';
@@ -13,12 +13,14 @@ import { DefaultImagePipe } from '../pipes/default-image.pipe';
     imports: [DefaultImagePipe]
 })
 export class DetailsCvComponent implements OnInit {
+  private readonly auth = inject(AuthService);
+
   readonly cv;
+  readonly isAuthenticated = this.auth.isAuthenticated;
 
   constructor(
     private cvService: CvService,
-    private activatedRoute: ActivatedRoute,
-    public authService: AuthService
+    private activatedRoute: ActivatedRoute
   ) {
     this.cv = this.cvService.cvDetails;
   }

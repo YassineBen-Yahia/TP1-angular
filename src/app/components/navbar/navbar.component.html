@@ -35,7 +35,7 @@
               routerLinkActive="active text-primary"
               >Cv</a
               >
-              @if (authService.isAuthenticated()) {
+              @if (auth.isAuthenticated()) {
                 <a
                   class="nav-link"
                   [routerLink]="['cv/add']"
@@ -67,19 +67,20 @@
                         routerLinkActive="active text-primary"
                         >Rh</a
                         >
-                        @if (!authService.isAuthenticated()) {
-                          <a
-                            class="nav-link"
-                            [routerLink]="['login']"
-                            routerLinkActive="active text-primary"
-                            >Login</a
+                        @if (auth.isAuthenticated()) {
+                          <span class="navbar-text ms-2">{{ auth.email() }}</span>
+                          <button
+                            type="button"
+                            class="nav-link btn border-0"
+                            (click)="logout()"
+                            >Logout</button
                             >
-                          }
-                          @if (authService.isAuthenticated()) {
+                          } @else {
                             <a
                               class="nav-link"
-                              (click)="logout()"
-                              >Logout</a
+                              [routerLink]="['login']"
+                              routerLinkActive="active text-primary"
+                              >Login</a
                               >
                             }
                           </div>

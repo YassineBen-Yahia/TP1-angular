@@ -1,26 +1,18 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AuthService } from '../../auth/services/auth.service';
-import { Router, RouterLinkActive, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { APP_ROUTES } from '../../../config/routes.config';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-navbar',
     templateUrl: './navbar.component.html',
     styleUrls: ['./navbar.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RouterLinkActive, RouterLink]
 })
 export class NavbarComponent {
-  constructor(
-    public authService: AuthService,
-    private router: Router,
-    private toastr: ToastrService
-  ) {}
+  readonly auth = inject(AuthService);
 
-  logout() {
-    this.authService.logout();
-    this.router.navigate([APP_ROUTES.login]);
-    this.toastr.warning(`Au plaisir de vous revoir :(`);
+  logout(): void {
+    this.auth.logout();
   }
 }

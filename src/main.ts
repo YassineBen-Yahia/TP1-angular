@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection, isDevMode, importProvidersFrom } from "@angular/core";
+import { isDevMode, importProvidersFrom, provideAppInitializer, inject } from "@angular/core";
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 
@@ -11,10 +11,14 @@ import { ToastrModule } from "ngx-toastr";
 import { AppRoutingModule } from "./app/app-routing.module";
 import { ServiceWorkerModule } from "@angular/service-worker";
 import { AppComponent } from "./app/app.component";
+import { AuthService } from "./app/auth/services/auth.service";
 
 
 bootstrapApplication(AppComponent, {
     providers: [
+        provideAppInitializer(() => {
+            inject(AuthService).restoreSession();
+        }),
         importProvidersFrom(BrowserModule, FormsModule, BrowserAnimationsModule, // required animations module
         ToastrModule.forRoot(), // ToastrModule added
         AppRoutingModule, ReactiveFormsModule, ServiceWorkerModule.register("ngsw-worker.js", {
