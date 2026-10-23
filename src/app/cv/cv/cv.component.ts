@@ -3,6 +3,7 @@ import { Cv } from "../model/cv";
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
+import { Observable } from "rxjs";
 @Component({
   selector: "app-cv",
   templateUrl: "./cv.component.html",
@@ -13,12 +14,16 @@ export class CvComponent {
   selectedCv: Cv | null = null;
   /*   selectedCv: Cv | null = null; */
   date = new Date();
+  cvs$: Observable<Cv[]>;
+  selectedCv$: Observable<Cv | null>;
 
   constructor(
     private logger: LoggerService,
     private toastr: ToastrService,
     private cvService: CvService
   ) {
+    this.cvs$ = this.cvService.getCvs();
+    this.selectedCv$ = this.cvService.selectCv$;
     this.cvService.getCvs().subscribe({
       next: (cvs) => {
         this.cvs = cvs;
