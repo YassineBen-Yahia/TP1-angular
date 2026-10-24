@@ -4,6 +4,9 @@
 
 <input #inputColor (change)="changeColor(inputColor.value)" type="text" class="form-control">
 
+<input type="text" appRainbow>
+<div appRainbow>je ne change pas de couleur</div>
+
 <button (click)="changeColor(defaultColor)" class="btn btn-warning">
   reset
 </button>
