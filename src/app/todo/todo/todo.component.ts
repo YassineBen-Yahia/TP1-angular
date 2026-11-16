@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Todo } from '../model/todo';
 import { TodoService } from '../service/todo.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-todo',
@@ -9,10 +10,10 @@ import { TodoService } from '../service/todo.service';
   providers: [TodoService],
 })
 export class TodoComponent {
-  todos: Todo[] = [];
+  readonly todos$: Observable<readonly Todo[]>;
   todo = new Todo();
   constructor(private todoService: TodoService) {
-    this.todos = this.todoService.getTodos();
+    this.todos$ = this.todoService.todos$;
   }
   addTodo() {
     this.todoService.addTodo(this.todo);

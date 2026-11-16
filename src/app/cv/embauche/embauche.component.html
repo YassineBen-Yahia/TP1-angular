@@ -1,4 +1,4 @@
-<div class="alert alert-secondary mt-2" *ngIf="embauchees.length">
+<div class="alert alert-secondary mt-2" *ngIf="embauchees$ | async as embauchees">
   Liste des cv pré embauchées:
   <div class="embauchee row">
     <div *ngFor="let embauchee of embauchees" class="col-4">

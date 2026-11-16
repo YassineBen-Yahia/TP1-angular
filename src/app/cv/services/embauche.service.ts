@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Cv } from '../model/cv';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EmbaucheService {
-  private embauchees: Cv[] = [];
+  readonly embauchees$ = new BehaviorSubject<readonly Cv[]>([]);
 
   constructor() {}
 
@@ -17,7 +18,7 @@ export class EmbaucheService {
    *
    */
   getEmbauchees(): Cv[] {
-    return this.embauchees;
+    return [...this.embauchees$.value];
   }
 
   /**
@@ -29,8 +30,8 @@ export class EmbaucheService {
    * @returns boolean
    */
   embauche(cv: Cv): boolean {
-    if (this.embauchees.indexOf(cv) == -1) {
-      this.embauchees.push(cv);
+    if (this.embauchees$.value.indexOf(cv) == -1) {
+      this.embauchees$.next([...this.embauchees$.value, cv]);
       return true;
     }
     return false;

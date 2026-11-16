@@ -15,17 +15,10 @@ export interface TodoModel {
   styleUrls: ['./test-http.component.css'],
 })
 export class TestHttpComponent {
-  todos: TodoModel[] = [];
-  todos$: Observable<TodoModel[]>;
+  readonly todos$: Observable<TodoModel[]>;
   constructor(private http: HttpClient) {
     this.todos$ = this.http.get<TodoModel[]>(
       'https://jsonplaceholder.typicode.com/todos'
     );
-    /* this.http
-      .get<TodoModel[]>('https://jsonplaceholder.typicode.com/todos')
-      .subscribe({
-        next: (todos: TodoModel[]) => (this.todos = todos),
-        error: (error) => console.log(error),
-      }); */
   }
 }

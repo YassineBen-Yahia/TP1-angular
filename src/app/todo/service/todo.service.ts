@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Todo } from '../model/todo';
 import { LoggerService } from '../../services/logger.service';
+import { BehaviorSubject } from 'rxjs';
 
 let n = 1;
 
@@ -8,7 +9,7 @@ let n = 1;
   providedIn: 'root',
 })
 export class TodoService {
-  private todos: Todo[] = [];
+  readonly todos$ = new BehaviorSubject<readonly Todo[]>([]);
   constructor(private loggerService: LoggerService) {}
 
   /**
@@ -17,7 +18,7 @@ export class TodoService {
    * @returns Todo[]
    */
   getTodos(): Todo[] {
-    return this.todos;
+    return [...this.todos$.value];
   }
 
   /**
@@ -27,7 +28,7 @@ export class TodoService {
    *
    */
   addTodo(todo: Todo): void {
-    this.todos.push(todo);
+    this.todos$.next([...this.todos$.value, todo]);
   }
 
   /**
@@ -37,9 +38,10 @@ export class TodoService {
    * @returns boolean
    */
   deleteTodo(todo: Todo): boolean {
-    const index = this.todos.indexOf(todo);
+    const todos = this.todos$.value;
+    const index = todos.indexOf(todo);
     if (index > -1) {
-      this.todos.splice(index, 1);
+      this.todos$.next([...todos.slice(0, index), ...todos.slice(index + 1)]);
       return true;
     }
     return false;
@@ -49,6 +51,6 @@ export class TodoService {
    * Logger la liste des todos
    */
   logTodos() {
-    this.loggerService.logger(this.todos);
+    this.loggerService.logger(this.todos$.value);
   }
 }
