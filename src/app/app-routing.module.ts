@@ -13,6 +13,7 @@ import { CvComponent } from "./cv/cv/cv.component";
 import { DetailsCvComponent } from "./cv/details-cv/details-cv.component";
 import { RhComponent } from "./optimizationPattern/rh/rh.component";
 import { TtcComponent } from "./ttc/ttc.component";
+import { CountryCurrencySelectorComponent } from "./tp2/currency-selector/country-currency-selector.component";
 
 const routes: Route[] = [
   { path: "login", component: LoginComponent },
@@ -29,6 +30,7 @@ const routes: Route[] = [
     children: [
       { path: "todo", component: TodoComponent },
       { path: "ttc", component: TtcComponent },
+      { path: "currency", component: CountryCurrencySelectorComponent },
       { path: "word", component: MiniWordComponent },
     ],
   },
