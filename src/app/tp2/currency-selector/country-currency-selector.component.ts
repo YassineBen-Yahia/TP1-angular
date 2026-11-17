@@ -13,15 +13,13 @@ import { Country } from '../model/country.interface';
 export class CountryCurrencySelectorComponent {
   readonly countries = signal<Country[]>(countries);
 
-  // Pays sélectionné (le premier au départ)
+  // Pays sélectionné
   readonly selectedCountry = signal<Country>(countries[0]);
 
-  // Monnaies du pays sélectionné : se recalcule à chaque changement de pays
+  // Monnaies du pays sélectionné
   readonly currencies = computed(() => this.selectedCountry().acceptedCurrencies);
 
-  // Monnaie sélectionnée : liée au pays.
-  // Quand le pays change, on garde l'ancienne monnaie si elle existe dans le
-  // nouveau pays, sinon on prend la première.
+  // Garde l'ancienne monnaie si le nouveau pays l'accepte, sinon la première
   readonly selectedCurrency = linkedSignal<Country, string>({
     source: this.selectedCountry,
     computation: (country, previous) =>
