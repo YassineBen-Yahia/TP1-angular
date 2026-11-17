@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy, input, inject } from "@angular/core";
 import { Cv } from "../model/cv";
 import { CvService } from "../services/cv.service";
 import { NgStyle } from "@angular/common";
@@ -8,15 +8,16 @@ import { DefaultImagePipe } from "../pipes/default-image.pipe";
     selector: "app-item",
     templateUrl: "./item.component.html",
     styleUrls: ["./item.component.css"],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgStyle, DefaultImagePipe]
 })
 export class ItemComponent {
-  @Input({ required: true }) cv!: Cv;
-  @Input() size = 50;
-  constructor(private cvService: CvService) {}
+  private cvService = inject(CvService);
+
+  readonly cv = input.required<Cv>();
+  readonly size = input(50);
 
   onSelectCv() {
-    this.cvService.selectCv(this.cv);
+    this.cvService.selectCv(this.cv());
   }
 }

@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
+import { AuthService } from '../../auth/services/auth.service';
 import { NavbarComponent } from './navbar.component';
 
 describe('NavbarComponent', () => {
@@ -8,7 +10,18 @@ describe('NavbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [NavbarComponent]
+    imports: [NavbarComponent],
+    providers: [
+      provideRouter([]),
+      {
+        provide: AuthService,
+        useValue: {
+          isAuthenticated: () => false,
+          email: () => null,
+          logout: () => undefined,
+        },
+      },
+    ],
 })
     .compileComponents();
 

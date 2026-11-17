@@ -1,28 +1,32 @@
-import { Injectable } from "@angular/core";
+import { Injectable, signal, inject } from "@angular/core";
 import { Cv } from "../model/cv";
-import { Observable, Subject } from "rxjs";
+import { Observable } from "rxjs";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { API } from "../../../config/api.config";
+import { Router } from "@angular/router";
+import { ToastrService } from "ngx-toastr";
+import { APP_ROUTES } from "../../../config/routes.config";
 
 @Injectable({
   providedIn: "root",
 })
 export class CvService {
-  private cvs: Cv[] = [];
-  /**
-   * Le subject permettant de créer le flux des cvs sélectionnés
-   */
-  #selectCvSuject$ = new Subject<Cv>();
-  /**
-   * Le flux des cvs sélectionnés
-   */
-  selectCv$ = this.#selectCvSuject$.asObservable();
-  constructor(private http: HttpClient) {
-    this.cvs = [
-      new Cv(1, "aymen", "sellaouti", "teacher", "as.jpg", "1234", 40),
-      new Cv(2, "skander", "sellaouti", "enfant", "       ", "1234", 4),
-    ];
-  }
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly toastr = inject(ToastrService);
+
+  private readonly fakeCvs: Cv[] = [
+    new Cv(1, "aymen", "sellaouti", "teacher", "as.jpg", "1234", 40),
+    new Cv(2, "skander", "sellaouti", "enfant", "       ", "1234", 4),
+  ];
+
+  private readonly _cvs = signal<Cv[]>([]);
+  private readonly _selectedCv = signal<Cv | null>(null);
+  private readonly _cvDetails = signal<Cv | null>(null);
+
+  readonly cvs = this._cvs.asReadonly();
+  readonly selectedCv = this._selectedCv.asReadonly();
+  readonly cvDetails = this._cvDetails.asReadonly();
 
   /**
    *
@@ -32,7 +36,9 @@ export class CvService {
    *
    */
   getFakeCvs(): Cv[] {
-    return this.cvs;
+    const cvs = [...this.fakeCvs];
+    this._cvs.set(cvs);
+    return cvs;
   }
 
   /**
@@ -42,8 +48,16 @@ export class CvService {
    * @returns CV[]
    *
    */
-  getCvs(): Observable<Cv[]> {
-    return this.http.get<Cv[]>(API.cv);
+  loadCvs(): void {
+    this.http.get<Cv[]>(API.cv).subscribe({
+      next: (cvs) => this._cvs.set(cvs),
+      error: () => {
+        this.getFakeCvs();
+        this.toastr.error(`
+          Attention!! Les données sont fictives, problème avec le serveur.
+          Veuillez contacter l'admin.`);
+      },
+    });
   }
 
   /**
@@ -54,12 +68,38 @@ export class CvService {
    * @returns CV[]
    *
    */
-  deleteCvById(id: number): Observable<any> {
-    return this.http.delete<any>(API.cv + id);
+  removeCv(cv: Cv): void {
+    this.http.delete<void>(API.cv + cv.id).subscribe({
+      next: () => {
+        this._cvs.update((cvs) => cvs.filter((item) => item.id !== cv.id));
+        if (this._selectedCv()?.id === cv.id) {
+          this._selectedCv.set(null);
+        }
+        this._cvDetails.set(null);
+        this.toastr.success(`${cv.name} supprimé avec succès`);
+        this.router.navigate([APP_ROUTES.cv]);
+      },
+      error: () => {
+        this.toastr.error(
+          `Problème avec le serveur veuillez contacter l'admin`
+        );
+      },
+    });
   }
 
-  addCv(cv: Cv): Observable<Cv> {
-    return this.http.post<any>(API.cv, cv);
+  addCv(cv: Cv): void {
+    this.http.post<Cv>(API.cv, cv).subscribe({
+      next: (createdCv) => {
+        this._cvs.update((cvs) => [...cvs, createdCv]);
+        this.toastr.success(`Le cv ${createdCv.firstname} ${createdCv.name}`);
+        this.router.navigate([APP_ROUTES.cv]);
+      },
+      error: () => {
+        this.toastr.error(
+          `Une erreur s'est produite, Veuillez contacter l'admin`
+        );
+      },
+    });
   }
 
   /**
@@ -70,8 +110,12 @@ export class CvService {
    * @returns CV[]
    *
    */
-  getCvById(id: number): Observable<Cv> {
-    return this.http.get<Cv>(API.cv + id);
+  loadCvById(id: number): void {
+    this._cvDetails.set(null);
+    this.http.get<Cv>(API.cv + id).subscribe({
+      next: (cv) => this._cvDetails.set(cv),
+      error: () => this.router.navigate([APP_ROUTES.cv]),
+    });
   }
 
   /**
@@ -82,7 +126,7 @@ export class CvService {
    * @returns Cv | null
    */
   findCvById(id: number): Cv | null {
-    return this.cvs.find((cv) => cv.id == id) ?? null;
+    return this._cvs().find((cv) => cv.id === id) ?? null;
   }
 
   /**
@@ -93,12 +137,11 @@ export class CvService {
    * @returns boolean
    */
   deleteCv(cv: Cv): boolean {
-    const index = this.cvs.indexOf(cv);
-    if (index > -1) {
-      this.cvs.splice(index, 1);
-      return true;
-    }
-    return false;
+    const exists = this._cvs().some((item) => item.id === cv.id);
+    if (!exists) return false;
+
+    this._cvs.update((cvs) => cvs.filter((item) => item.id !== cv.id));
+    return true;
   }
 
   /**
@@ -106,10 +149,10 @@ export class CvService {
    * @param name : string
    * @returns cvs Cv[]
    */
-  selectByName(name: string) {
+  selectByName(name: string): Observable<Cv[]> {
     const search = `{"where":{"name":{"like":"%${name}%"}}}`;
     const params = new HttpParams().set("filter", search);
-    return this.http.get<any>(API.cv, { params });
+    return this.http.get<Cv[]>(API.cv, { params });
   }
   /**
    * Recherche les cvs dont la valeur est égale à la chaine passée en paramètre
@@ -117,18 +160,18 @@ export class CvService {
    * @param value : string, la valeur de la propriété sur laquelle on va requeter
    * @returns cvs Cv[]
    */
-  selectByProperty(property: string, value: string) {
+  selectByProperty(property: string, value: string): Observable<Cv[]> {
     const search = `{"where":{"${property}":"${value}"}}`;
     const params = new HttpParams().set("filter", search);
     return this.http.get<Cv[]>(API.cv, { params });
   }
 
   /**
-   * Permet d'ajouter un cv au flux des cvs sélectionnés
+   * Sélectionne le CV courant.
    *
-   * @param cv : Le cv à ajouter dans le flux des cvs sélectionnés
+   * @param cv Le CV à sélectionner
    */
-  selectCv(cv: Cv) {
-    this.#selectCvSuject$.next(cv);
+  selectCv(cv: Cv): void {
+    this._selectedCv.set(cv);
   }
 }
