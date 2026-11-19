@@ -104,12 +104,12 @@ export class CvService {
   /**
    * Recherche les cvs dont le name contient la chaine name passée en paramètre
    * @param name : string
-   * @returns cvs Cv[]
+   * @returns Observable<Cv[]>
    */
-  selectByName(name: string) {
-    const search = `{"where":{"name":{"like":"%${name}%"}}}`;
+  selectByName(name: string): Observable<Cv[]> {
+    const search = JSON.stringify({ where: { name: { like: `%${name}%` } } });
     const params = new HttpParams().set("filter", search);
-    return this.http.get<any>(API.cv, { params });
+    return this.http.get<Cv[]>(API.cv, { params });
   }
   /**
    * Recherche les cvs dont la valeur est égale à la chaine passée en paramètre
