@@ -35,6 +35,12 @@
               routerLinkActive="active text-primary"
               >Cv</a
               >
+              <a
+                class="nav-link"
+                [routerLink]="['cv', 'autocomplete']"
+                routerLinkActive="active text-primary"
+                >Autocomplete</a
+              >
               @if (auth.isAuthenticated()) {
                 <a
                   class="nav-link"
