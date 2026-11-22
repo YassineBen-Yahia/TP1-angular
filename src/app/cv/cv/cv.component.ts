@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
+import { Component, ChangeDetectionStrategy, computed, inject } from "@angular/core";
+import { EmbaucheService } from "../services/embauche.service";
 import { LoggerService } from "../../services/logger.service";
 import { ToastrService } from "ngx-toastr";
 import { CvService } from "../services/cv.service";
@@ -17,9 +18,13 @@ export class CvComponent {
   private readonly logger = inject(LoggerService);
   private readonly toastr = inject(ToastrService);
   private readonly cvService = inject(CvService);
+  private readonly embaucheService = inject(EmbaucheService);
 
   readonly cvs = this.cvService.cvs;
   readonly selectedCv = this.cvService.selectedCv;
+  readonly hasEmbauchees = computed(
+    () => this.embaucheService.embauchees().length > 0
+  );
   readonly date = new Date();
 
   constructor() {

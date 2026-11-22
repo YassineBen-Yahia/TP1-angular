@@ -1,57 +1,87 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Route } from "@angular/router";
-import { TodoComponent } from "./todo/todo/todo.component";
-import { MiniWordComponent } from "./directives/mini-word/mini-word.component";
-import { ColorComponent } from "./components/color/color.component";
 import { FrontComponent } from "./templates/front/front.component";
-import { AdminComponent } from "./templates/admin/admin.component";
-import { LoginComponent } from "./auth/login/login.component";
-import { NF404Component } from "./components/nf404/nf404.component";
-import { AuthGuard } from "./auth/guards/auth.guard";
-import { AddCvComponent } from "./cv/add-cv/add-cv.component";
-import { CvComponent } from "./cv/cv/cv.component";
-import { DetailsCvComponent } from "./cv/details-cv/details-cv.component";
-import { RhComponent } from "./optimizationPattern/rh/rh.component";
-import { TtcComponent } from "./ttc/ttc.component";
-import { CountryCurrencySelectorComponent } from "./tp2/currency-selector/country-currency-selector.component";
-import { ProductsFilterComponent } from "./tp2/products-filter/products-filter.component";
-import { AutocompleteComponent } from "./cv/autocomplete/autocomplete.component";
+import { CustomPreloadingStrategy } from "./preloading-strategies/custom-preloading.strategy";
 
 const routes: Route[] = [
-  { path: "login", component: LoginComponent },
-  { path: "rh", component: RhComponent },
   {
+    path: "login",
+    loadComponent: () =>
+      import("./auth/login/login.component").then((m) => m.LoginComponent),
+  },
+  {
+    path: "rh",
+    loadComponent: () =>
+      import("./optimizationPattern/rh/rh.component").then((m) => m.RhComponent),
+  },
+  {
+    // Cœur métier : chargé en lazy MAIS préchargé en arrière-plan
     path: "cv",
-    component: CvComponent,
+    data: { preload: true },
+    loadChildren: () => import("./cv/cv.routes").then((m) => m.CV_ROUTES),
   },
-  { path: "cv/add", component: AddCvComponent, canActivate: [AuthGuard] },
-  {
-    path: "cv/autocomplete",
-    component: AutocompleteComponent,
-    children: [{ path: ":id", component: DetailsCvComponent }],
-  },
-  { path: "cv/:id", component: DetailsCvComponent },
   {
     path: "",
     component: FrontComponent,
     children: [
-      { path: "todo", component: TodoComponent },
-      { path: "products", component: ProductsFilterComponent },
-      { path: "ttc", component: TtcComponent },
-      { path: "currency", component: CountryCurrencySelectorComponent },
-      { path: "word", component: MiniWordComponent },
+      {
+        path: "todo",
+        loadComponent: () =>
+          import("./todo/todo/todo.component").then((m) => m.TodoComponent),
+      },
+      {
+        path: "products",
+        loadComponent: () =>
+          import("./tp2/products-filter/products-filter.component").then(
+            (m) => m.ProductsFilterComponent
+          ),
+      },
+      {
+        path: "ttc",
+        loadComponent: () =>
+          import("./ttc/ttc.component").then((m) => m.TtcComponent),
+      },
+      {
+        path: "currency",
+        loadComponent: () =>
+          import("./tp2/currency-selector/country-currency-selector.component").then(
+            (m) => m.CountryCurrencySelectorComponent
+          ),
+      },
+      {
+        path: "word",
+        loadComponent: () =>
+          import("./directives/mini-word/mini-word.component").then(
+            (m) => m.MiniWordComponent
+          ),
+      },
     ],
   },
   {
     path: "admin",
-    component: AdminComponent,
-    children: [{ path: "color", component: ColorComponent }],
+    loadComponent: () =>
+      import("./templates/admin/admin.component").then((m) => m.AdminComponent),
+    children: [
+      {
+        path: "color",
+        loadComponent: () =>
+          import("./components/color/color.component").then((m) => m.ColorComponent),
+      },
+    ],
   },
-  { path: "**", component: NF404Component },
+  {
+    path: "**",
+    loadComponent: () =>
+      import("./components/nf404/nf404.component").then((m) => m.NF404Component),
+  },
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [
+    RouterModule.forRoot(routes, {
+      preloadingStrategy: CustomPreloadingStrategy,
+    }),
+  ],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

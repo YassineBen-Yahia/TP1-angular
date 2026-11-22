@@ -9,4 +9,10 @@
     <app-cv-card [cv]="selectedCv()"></app-cv-card>
   </div>
 </div>
-<app-embauche></app-embauche>
+@defer (when hasEmbauchees(); prefetch on idle) {
+  <app-embauche></app-embauche>
+} @loading (after 100ms; minimum 200ms) {
+  <div class="alert alert-light mt-2">Chargement des pré-embauchés...</div>
+} @error {
+  <div class="alert alert-danger mt-2">Impossible de charger la liste des pré-embauchés.</div>
+}
