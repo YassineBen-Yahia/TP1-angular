@@ -29,5 +29,7 @@ testem.log
 .DS_Store
 Thumbs.db
 
-
 /.idea
+
+# Local assignment references
+/takstoimplement/

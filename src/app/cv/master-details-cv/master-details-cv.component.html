@@ -1,0 +1,38 @@
+<div class="container py-3">
+  <h1>Master Details CV</h1>
+  <div class="row g-4">
+    <section class="col-md-4" aria-labelledby="cv-list-title">
+      <h2 id="cv-list-title" class="h4">Liste des CV</h2>
+      <ng-container *ngIf="cvs$ | async as cvs; else loading">
+        <div *ngIf="error" class="alert alert-danger" role="alert">
+          {{ error }}
+          <button class="btn btn-outline-danger btn-sm" (click)="refreshCvs()">
+            Réessayer
+          </button>
+        </div>
+        <p *ngIf="!error && !cvs.length">Aucun CV disponible.</p>
+        <nav class="list-group" aria-label="Choisir un CV">
+          <a
+            *ngFor="let cv of cvs"
+            class="list-group-item list-group-item-action"
+            [routerLink]="[cv.id]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            {{ cv.firstname }} {{ cv.name }}
+          </a>
+        </nav>
+      </ng-container>
+      <ng-template #loading>
+        <p role="status">Chargement des CV...</p>
+      </ng-template>
+    </section>
+    <section class="col-md-8" aria-labelledby="cv-details-title">
+      <h2 id="cv-details-title" class="h4">Détails du CV</h2>
+      <router-outlet #outlet="outlet" (deactivate)="refreshCvs()"></router-outlet>
+      <p *ngIf="!outlet.isActivated" class="alert alert-info">
+        Sélectionnez un CV dans la liste pour afficher ses détails.
+      </p>
+    </section>
+  </div>
+</div>

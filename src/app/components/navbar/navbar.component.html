@@ -42,6 +42,12 @@
           >Autocomplete</a
         >
         <a
+          class="nav-link"
+          [routerLink]="['/master']"
+          routerLinkActive="active text-primary"
+          >Master Details CV</a
+        >
+        <a
           *ngIf="authService.isAuthenticated()"
           class="nav-link"
           [routerLink]="['cv/add']"
